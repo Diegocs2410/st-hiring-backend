@@ -33,10 +33,13 @@ yarn migrations:latest   # run PostgreSQL migrations
 yarn db:seed             # seed the database — run this multiple times to populate more data
 ```
 
+> Note: the first seed inserts 100 events × 500 tickets (50,000 rows) one insert at a time and can take several minutes with no progress output. Wait until the shell prompt returns before starting the API.
+
 ### Start the API
 
 ```bash
 yarn start   # starts the server with nodemon on port 3000
+yarn test    # run Jest unit tests
 ```
 
 Verify it's running: `GET http://localhost:3000/health` should return `{ "status": "ok" }`.
@@ -55,3 +58,17 @@ You decide the shape of the settings document. Look at the existing code structu
 ### 2. Tests
 
 All new code you produce must be unit tested. Jest and ts-jest are already configured.
+
+## Solution notes
+
+Settings follow the existing factory / DAL / controller pattern:
+
+- `GET /settings` / `POST /settings` backed by a MongoDB singleton document (`_id: app-settings`)
+- Domain model + runtime validation in `src/entity/settings.ts` (`isSettings`)
+- Defaults returned when no document exists (`structuredClone` to avoid shared nested refs)
+- Unit tests for entity, DAL, and controllers (`yarn test`)
+
+Existing endpoints:
+
+- `GET /health`
+- `GET /events` (PostgreSQL events + available tickets)
