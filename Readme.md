@@ -72,3 +72,14 @@ Existing endpoints:
 
 - `GET /health`
 - `GET /events` (PostgreSQL events + available tickets)
+
+## Improvements branch (`feature/interview-improvements`)
+
+Practical hardening for interview follow-ups:
+
+- `GET /events?page=1&limit=12&q=madrid`
+  - Offset pagination with `page`, `limit` (max 50), and optional search `q`
+  - Response shape: `{ items, page, limit, total, totalPages, q }`
+  - Tickets loaded in one batch (`WHERE event_id IN (...)`) to avoid N+1 queries
+- Async controller wrapper + Express error middleware returning `{ error: 'Internal server error' }`
+- Unit coverage for the paginated events controller

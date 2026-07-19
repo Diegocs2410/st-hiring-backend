@@ -29,7 +29,7 @@ describe('settings controllers', () => {
 		const controller = createGetSettingsController({ settingsDAL })
 		const res = createMockResponse()
 
-		await controller({} as never, res as never)
+		await controller({} as never, res as never, jest.fn())
 
 		expect(settingsDAL.getSettings).toHaveBeenCalled()
 		expect(res.body).toEqual(DEFAULT_SETTINGS)
@@ -44,7 +44,7 @@ describe('settings controllers', () => {
 		const controller = createPostSettingsController({ settingsDAL })
 		const res = createMockResponse()
 
-		await controller({ body: { siteName: '' } } as never, res as never)
+		await controller({ body: { siteName: '' } } as never, res as never, jest.fn())
 
 		expect(res.statusCode).toBe(400)
 		expect(res.body).toEqual({ error: 'Invalid settings payload' })
@@ -60,7 +60,7 @@ describe('settings controllers', () => {
 		const controller = createPostSettingsController({ settingsDAL })
 		const res = createMockResponse()
 
-		await controller({ body: DEFAULT_SETTINGS } as never, res as never)
+		await controller({ body: DEFAULT_SETTINGS } as never, res as never, jest.fn())
 
 		expect(settingsDAL.upsertSettings).toHaveBeenCalledWith(DEFAULT_SETTINGS)
 		expect(res.body).toEqual(DEFAULT_SETTINGS)

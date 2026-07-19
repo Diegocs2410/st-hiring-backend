@@ -15,7 +15,7 @@ async function bootstrap () {
 	const Knex = knex(dbConfig.development)
 
 	const eventDAL = createEventDAL(Knex)
-	const TicketDAL = createTicketDAL(Knex)
+	const ticketDAL = createTicketDAL(Knex)
 
 	const mongoDb = await connectMongo()
 	const settingsDAL = createSettingsDAL(mongoDb)
@@ -31,7 +31,7 @@ async function bootstrap () {
 
 	app.get('/events', createGetEventsController({
 		eventsDAL: eventDAL,
-		ticketsDAL: TicketDAL,
+		ticketsDAL: ticketDAL,
 	}))
 
 	app.get('/settings', createGetSettingsController({ settingsDAL }))
@@ -39,6 +39,16 @@ async function bootstrap () {
 
 	app.use('/', (_req, res) => {
 		res.json({ message: 'Hello API' })
+	})
+
+	app.use((
+		error: unknown,
+		_req: express.Request,
+		res: express.Response,
+		_next: express.NextFunction,
+	) => {
+		console.error('Unhandled API error', error)
+		res.status(500).json({ error: 'Internal server error' })
 	})
 
 	app.listen(3000, () => {
