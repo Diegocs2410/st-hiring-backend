@@ -33,7 +33,7 @@ yarn migrations:latest   # run PostgreSQL migrations
 yarn db:seed             # seed the database — run this multiple times to populate more data
 ```
 
-> Note: the first seed inserts 100 events × 500 tickets (50,000 rows) one insert at a time and can take several minutes with no progress output. Wait until the shell prompt returns before starting the API.
+> Note: each seed run inserts 100 events × 500 tickets (50,000 rows) using batch inserts with progress logs. Wait until the shell prompt returns before starting the API.
 
 ### Start the API
 
@@ -83,3 +83,13 @@ Practical hardening for interview follow-ups:
   - Tickets loaded in one batch (`WHERE event_id IN (...)`) to avoid N+1 queries
 - Async controller wrapper + Express error middleware returning `{ error: 'Internal server error' }`
 - Unit coverage for the paginated events controller
+- Faster seed: batched event inserts + `knex.batchInsert` for tickets (chunks of 1000) with progress logs
+- Postgres indexes: `events(date)` and composite `tickets(event_id, status)` for list/order and available-ticket lookups
+
+### Interview talking points (oral)
+
+1. **N+1 on `GET /events` (master):** one `getEvents` + one `getTicketsByEvent` per event inside a loop; filter `available` in JS.
+2. **Fix:** `WHERE event_id IN (...) AND status = 'available'`, then group by `event_id` in memory (or aggregate counts in SQL).
+3. **Architecture:** move orchestration out of the controller into a service (SRP); DAL stays SQL-only.
+4. **Indexes:** `(event_id, status)` supports the batch query; `events(date)` supports `ORDER BY date`.
+5. **Docker:** compose only runs DBs (Postgres/Mongo + Adminer/mongo-express); API runs via `yarn start`. Prod improvement would be an `api` service + multi-stage Dockerfile, healthchecks, and not exposing DB ports.
